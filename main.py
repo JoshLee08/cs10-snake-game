@@ -16,7 +16,8 @@
   
   3. Apple objects: single coordinate ([5,10]). 
     a. Have single coordinates inside the board randomly appear every 5 seconds. These are apples.
-    b. if the snake does not overlap with the snake function, despawn it. 
+    b. Always have the random coordinate NOT == the snake coordinates
+    c. if the snake does not overlap with the snake function, despawn it. 
   
   4. score function: update every time snake interact with apple object, meaning everytime head of snake == apple coordinate.
     a. create a variable called score, which increments by 1 for every apple object the snake gets.
@@ -32,3 +33,8 @@
   7. Grow feature: When snake head and apple overlap, append another coordinate at the end of the snake object
   8. Shrink feature: If the snake and the apple do not overlap within 5 seconds of the apple spawning, remove last coordinate of snake object and call apple function again.
   '''
+  6. lose condition: whenever snake is outside the board
+  7. game loop: every tick (e.g. 0.1 seconds), move the snake one step its current direction,
+   then check apple, score, win,  lose, then redraw.
+  8.display: show the board ,snake apple,score on screen.
+  9.apple spawning rule: pick a random block that isn't apart of the snake.
