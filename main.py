@@ -12,4 +12,5 @@
   6. lose condition: whenever snake is outside the board
   7. game loop: every tick (e.g. 0.1 seconds), move the snake one step its current direction,
    then check apple, score, win,  lose, then redraw.
-  8.
+  8.display: show the board ,snake apple,score on screen.
+  9.apple spawning rule: pick a random block that isn't apart of the snake.
