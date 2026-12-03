@@ -1,1 +1,13 @@
 # All code for the game will be residing in here, made entirely through Python.
+
+
+# list of things we need
+
+  '''
+  1. Map to constrain the game. Can be done with a board
+  2. Snake Player Object: Need players to be able to use up down left right arrows to move around the snake, which will be a list.
+  3. Apple objects: single coordinate ([5,10]). When snake head and apple overlap, append another coordinate at the end of the snake object
+  4. score function: update every time snake interact with apple object, meaning everytime head of snake == apple coordinate.
+  5. win condition: when the snake == board, win
+  6. lose condition: whenever snake is outside the board
+  '''
