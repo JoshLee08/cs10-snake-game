@@ -10,4 +10,6 @@
   4. score function: update every time snake interact with apple object, meaning everytime head of snake == apple coordinate.
   5. win condition: when the snake == board, win
   6. lose condition: whenever snake is outside the board
-  '''
+  7. game loop: every tick (e.g. 0.1 seconds), move the snake one step its current direction,
+   then check apple, score, win,  lose, then redraw.
+  8.
