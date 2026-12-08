@@ -44,8 +44,17 @@ def hits_body(snake, new_head):
     else:
         return False
 
-def request_direction():
-    pass
+def request_direction(current_direction, pending_direction):
+    '''check if a turn is valid for the snake to do'''
+    x_sum = current_direction[0] + pending_direction[0]
+    y_sum = current_direction[1] + pending_direction[1]
+
+    if current_direction == pending_direction:
+        return None
+    elif x_sum == 0 and y_sum == 0:
+        return None
+    else:
+        return pending_direction
 
 def spawn_apple():
     pass
