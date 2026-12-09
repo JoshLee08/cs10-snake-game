@@ -57,16 +57,68 @@ def request_direction(current_direction, pending_direction):
         return pending_direction
 
 def spawn_apple():
-    pass
+    '''picks a random empty square for the apple'''
+    global apple
+    free = []
+    for x in range(WIDTH):
+        for y in range(HEIGHT):
+            if [x, y] not in snake:
+                free.append([x, y])
+    apple = random.choice(free)
+
 
 def update_score():
-    pass
+    '''adds one point'''
+    global score
+    score = score + 1
+
 
 def has_won():
-    pass
+    '''the snake has won when it fills the whole board'''
+    if len(snake) == WIDTH * HEIGHT:
+        return True
+    else:
+        return False
+
 
 def redraw():
-    pass
+    '''draws the snake, apple and score'''
+    pen.clearstamps()
+    pen.color('green')
+    for part in snake:
+        pen.goto(to_screen(part))
+        pen.stamp()
+    pen.color('red')
+    pen.goto(to_screen(apple))
+    pen.stamp()
+    screen.title('Score: ' + str(score))
+    screen.update()
+
 
 def tick():
-    pass
+    '''one step of the game'''
+    global snake, direction
+
+    turn = request_direction(direction, pending_direction)
+    if turn is not None:
+        direction = turn
+
+    new_head = next_head(snake[0], direction)
+
+    if not is_insideboard(new_head, WIDTH, HEIGHT) or hits_body(snake, new_head):
+        screen.title('Game over! Score: ' + str(score))
+        return
+
+    growing = (new_head == apple)
+    snake = move_snake(snake, new_head, growing)
+
+    if growing:
+        update_score()
+        if has_won():
+            redraw()
+            screen.title('You win! Score: ' + str(score))
+            return
+        spawn_apple()
+
+    redraw()
+    screen.ontimer(tick, DELAY)
