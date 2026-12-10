@@ -9,7 +9,11 @@ HEIGHT = 15
 CELL_SIZE = 20
 DELAY = 150
 
-snake = [[7,7],[7,8],[7,9]]
+# snake is always in the middle of the board
+center_x = WIDTH // 2
+center_y = HEIGHT // 2
+snake = [[center_x, center_y],[center_x - 1, center_y - 1],[center_x - 2, center_y - 2]]
+
 direction = 'right'
 pending_direction = None
 
@@ -17,7 +21,7 @@ score = 0
 
 '''These calls create the window and drawing turtle.'''
 screen = turtle.Screen()
-screen.setup(width = WIDTH * CELL_SIZE, height = HEIGHT * CELL_SIZE)
+screen.setup(width = WIDTH * CELL_SIZE + 40, height = HEIGHT * CELL_SIZE + 40)
 screen.tracer(0)  # Show the finished board when redraw() calls screen.update().
 
 pen = turtle.Turtle()
@@ -202,6 +206,7 @@ def tick():
         shrink_snake(snake)
         spawn_apple()
 
+    # if the game is still going, draw the board for next move
     redraw()
     screen.ontimer(tick, DELAY)
 
@@ -231,6 +236,7 @@ screen.onkey(press_left, 'Left')
 screen.onkey(press_right, 'Right')
 screen.listen()
 
+# initalize apple and draw board before snake moves
 spawn_apple()
 redraw()
 screen.ontimer(tick, DELAY)
