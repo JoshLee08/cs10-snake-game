@@ -1,10 +1,35 @@
 import turtle
+import random
+import time
 
-'''Board game set-up'''
+'''constants'''
 
+WIDTH = 15
+HEIGHT = 15
+CELL_SIZE = 20
+DELAY = 150
+
+snake = [[7,7],[7,8],[7,9]]
+direction = 'right'
+pending_direction = None
+
+score = 0
+
+'''These calls create the window and drawing turtle.'''
+screen = turtle.Screen()
+screen.setup(width = WIDTH * CELL_SIZE, height = HEIGHT * CELL_SIZE)
+screen.tracer(0)  # Show the finished board when redraw() calls screen.update().
+
+pen = turtle.Turtle()
+pen.shape('square')
+pen.penup()       # Move between squares without drawing connecting lines.
+pen.hideturtle()  # Show the stamps and hide the drawing cursor.
+
+'''Game set-up'''
 
 def next_head(current_head, direction):
     '''takes the current head coordinate and a direction, returning a fresh coordinate for the proposed head'''
+
     if direction == 'up':
         return [current_head[0], current_head[1] + 1]
     elif direction == 'down':
@@ -16,9 +41,10 @@ def next_head(current_head, direction):
 
 def is_insideboard(current_head, board_width, board_height):
     '''checks if the snake is inside the board'''
-    if current_head[0] < 0 or current_head[0] > board_width:
+
+    if current_head[0] < 0 or current_head[0] >= board_width:
         return False
-    elif current_head[1] < 0 or current_head[0] > board_height:
+    elif current_head[1] < 0 or current_head[1] >= board_height:
         return False
     else:
         return True
@@ -33,12 +59,15 @@ def move_snake(snake, new_head, growing):
         new_snake.insert(0, new_head)
         return new_snake
     else:
+        # Adding one square at the front and removing one from the back
+        # makes the snake move forward while keeping its length.
         new_snake.insert(0, new_head)
         new_snake.pop()
         return new_snake
 
 def hits_body(snake, new_head):
     '''check if the head of the snake hits any other part of the body'''
+    # skips the head itself and checks whether a body segment shares its square.
     if new_head in snake[1:]:
         return True
     else:
@@ -46,79 +75,163 @@ def hits_body(snake, new_head):
 
 def request_direction(current_direction, pending_direction):
     '''check if a turn is valid for the snake to do'''
-    x_sum = current_direction[0] + pending_direction[0]
-    y_sum = current_direction[1] + pending_direction[1]
 
+    # Each direction maps to a change in [x, y]. None means no arrow has been chosen.
+    vectors = {"right": [1,0], "left": [-1,0], "up": [0,1], "down": [0,-1], None: [0,0]}
+
+    x_sum = vectors[current_direction][0] + vectors[pending_direction][0]
+    y_sum = vectors[current_direction][1] + vectors[pending_direction][1]
+
+    # Returning None tells tick() to keep the current direction.
     if current_direction == pending_direction:
         return None
     elif x_sum == 0 and y_sum == 0:
+        # Opposite directions cancel out. For example, right + left gives [0, 0].
         return None
     else:
         return pending_direction
 
 def spawn_apple():
-    '''picks a random empty square for the apple'''
-    global apple
+    '''picks a random empty square to spawn apple'''
+    # Save the position and expiration time where tick() can read them on later moves.
+    global apple, apple_deadline
     free = []
+
+    # checks empty space on board where apple will spawn
     for x in range(WIDTH):
         for y in range(HEIGHT):
             if [x, y] not in snake:
                 free.append([x, y])
     apple = random.choice(free)
 
+    # calculates deadline of apple spawn to be five seconds
+    apple_deadline = time.monotonic() + 5
 
-def update_score():
-    '''adds one point'''
+def shrink_snake(snake):
+    '''shrinks snake up until length of 1 if fail to eat apple'''
+    if len(snake) > 1:
+        snake.pop()
+
+def update_score(change):
+    '''adds one point to score if snake eats apple; substact one if snake misses apple'''
     global score
-    score = score + 1
-
+    score = score + change
 
 def has_won():
     '''the snake has won when it fills the whole board'''
+    # WIDTH * HEIGHT is the total number of squares the snake can occupy.
     if len(snake) == WIDTH * HEIGHT:
         return True
     else:
         return False
 
+def to_screen(cell):
+    '''turn code into visual state for gameplay'''
+    x = cell[0]
+    y = cell[1]
+    # On this 15 by 15 board, [7, 7] is the middle grid square.
+    middle_x = (WIDTH - 1) / 2
+    middle_y = (HEIGHT - 1) / 2
+
+    # Subtracting the middle puts [7, 7] at Turtle's (0, 0).
+    # Multiplying by CELL_SIZE turns a distance in squares into a distance in pixels.
+    screen_x = (x - middle_x) * CELL_SIZE
+    screen_y = (y - middle_y) * CELL_SIZE
+
+    # pen.goto() can take the two coordinates together as a tuple.
+    return (screen_x, screen_y)
 
 def redraw():
-    '''draws the snake, apple and score'''
+    '''draws the snake, apple and score changes'''
+    # Erase the previous stamps so the snake's old tail disappears when it moves.
     pen.clearstamps()
     pen.color('green')
     for part in snake:
         pen.goto(to_screen(part))
         pen.stamp()
-    pen.color('red')
-    pen.goto(to_screen(apple))
-    pen.stamp()
+    # A win sets apple to None because the snake fills every square.
+    if apple is not None:
+        pen.color('red')
+        pen.goto(to_screen(apple))
+        pen.stamp()
     screen.title('Score: ' + str(score))
     screen.update()
 
 
 def tick():
-    '''one step of the game'''
-    global snake, direction
+    '''represents a step in the game'''
+    # These names get assigned inside tick() and need to keep their values between moves.
+    global snake, direction, apple
 
+    # player turns snake
     turn = request_direction(direction, pending_direction)
     if turn is not None:
         direction = turn
 
+    # updating snake head
     new_head = next_head(snake[0], direction)
 
-    if not is_insideboard(new_head, WIDTH, HEIGHT) or hits_body(snake, new_head):
+    # checks if the snake is outside the board, ending the game
+    if not is_insideboard(new_head, WIDTH, HEIGHT):
         screen.title('Game over! Score: ' + str(score))
         return
 
+    # when the new head eats apple, the snake is growing
     growing = (new_head == apple)
     snake = move_snake(snake, new_head, growing)
 
+    # after moving the snake, if the snake hits its body, end the game
+    if hits_body(snake, new_head):
+        screen.title('Game over! Score: ' + str(score))
+        return 
+
+    # if the snake grew by eating an apple, add a point to score and spawn new apple
     if growing:
-        update_score()
+        update_score(1)
+
+        # check if the snake wins after growing, ending game
         if has_won():
+            apple = None
             redraw()
             screen.title('You win! Score: ' + str(score))
             return
         spawn_apple()
+    elif time.monotonic() >= apple_deadline:
+        # Runs when the snake misses the apple and its time is up.
+        update_score(-1)
+        shrink_snake(snake)
+        spawn_apple()
 
     redraw()
     screen.ontimer(tick, DELAY)
+
+
+
+# linking keyboard arrows to direction turns
+def press_up():
+    # Each arrow function saves a request. tick() decides if the turn is allowed.
+    global pending_direction
+    pending_direction = 'up'
+
+def press_down():
+    global pending_direction
+    pending_direction = 'down'
+
+def press_right():
+        global pending_direction
+        pending_direction = 'right'
+
+def press_left():
+        global pending_direction
+        pending_direction = 'left'
+
+screen.onkey(press_up, 'Up')
+screen.onkey(press_down, 'Down')
+screen.onkey(press_left, 'Left')
+screen.onkey(press_right, 'Right')
+screen.listen()
+
+spawn_apple()
+redraw()
+screen.ontimer(tick, DELAY)
+screen.mainloop()
