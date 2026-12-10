@@ -102,24 +102,24 @@ def hits_body(snake, new_head):
 def request_direction(current_direction, pending_direction):
     '''check if a turn is valid for the snake to do'''
 
-    # Each direction maps to a change in [x, y]. None means no arrow has been chosen.
+    # dictionary where directions have vector values
     vectors = {"right": [1,0], "left": [-1,0], "up": [0,1], "down": [0,-1], None: [0,0]}
 
     x_sum = vectors[current_direction][0] + vectors[pending_direction][0]
     y_sum = vectors[current_direction][1] + vectors[pending_direction][1]
 
-    # Returning None tells tick() to keep the current direction.
+    # return None tells tick() to keep the current direction.
     if current_direction == pending_direction:
         return None
     elif x_sum == 0 and y_sum == 0:
-        # Opposite directions cancel out. For example, right + left gives [0, 0].
+        # opposite directions cancel out. for example, right + left gives [0, 0].
         return None
     else:
         return pending_direction
 
 def spawn_apple():
     '''picks a random empty square to spawn apple'''
-    # Save the position and expiration time where tick() can read them on later moves.
+    # save the position and expiration time where tick() can read them on in later moves.
     global apple, apple_deadline
     free = []
 
@@ -159,8 +159,8 @@ def to_screen(cell):
     middle_x = (WIDTH - 1) / 2
     middle_y = (HEIGHT - 1) / 2
 
-    # Subtracting the middle puts [7, 7] at Turtle's (0, 0).
-    # Multiplying by CELL_SIZE turns a distance in squares into a distance in pixels.
+    # subtracting the middle puts [7, 7] at Turtle's (0, 0).
+    # multiplying by CELL_SIZE turns a distance in squares into a distance in pixels.
     screen_x = (x - middle_x) * CELL_SIZE
     screen_y = (y - middle_y) * CELL_SIZE
 
@@ -170,7 +170,7 @@ def to_screen(cell):
 def redraw():
     '''draws the snake, apple, board, and score changes'''
 
-    # Erase the previous stamps so the snake's old tail disappears when it moves.
+    # erase the previous stamps so the snake's old tail disappears when it moves.
     pen.clearstamps()
     pen.color('green')
     for part in snake:
@@ -187,7 +187,7 @@ def redraw():
 
 def tick():
     '''represents a step in the game'''
-    # These names get assigned inside tick() and need to keep their values between moves.
+
     global snake, direction, apple
 
     # player turns snake
@@ -224,7 +224,7 @@ def tick():
             return
         spawn_apple()
     elif time.monotonic() >= apple_deadline:
-        # Runs when the snake misses the apple and its time is up.
+        # runs when the snake misses the apple and its time is up.
         update_score(-1)
         shrink_snake(snake)
         spawn_apple()
