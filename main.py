@@ -9,19 +9,27 @@ HEIGHT = 15
 CELL_SIZE = 20
 DELAY = 150
 
+board_width = WIDTH * CELL_SIZE
+board_height = HEIGHT * CELL_SIZE
+
 # snake is always in the middle of the board
 center_x = WIDTH // 2
 center_y = HEIGHT // 2
-snake = [[center_x, center_y],[center_x - 1, center_y - 1],[center_x - 2, center_y - 2]]
+
+# changes initial snake length if board is too small
+if WIDTH <= 10 and HEIGHT <= 10:
+    snake = [[center_x, center_y]]
+else:
+    snake = [[center_x, center_y],[center_x - 1, center_y],[center_x - 2, center_y]]
 
 direction = 'right'
 pending_direction = None
 
 score = 0
 
-'''These calls create the window and drawing turtle.'''
+'''Game set-up: These calls create the window and drawing turtle.'''
 screen = turtle.Screen()
-screen.setup(width = WIDTH * CELL_SIZE + 40, height = HEIGHT * CELL_SIZE + 40)
+screen.setup(width = board_width + 40, height = board_height + 40)
 screen.tracer(0)  # Show the finished board when redraw() calls screen.update().
 
 pen = turtle.Turtle()
@@ -29,7 +37,23 @@ pen.shape('square')
 pen.penup()       # Move between squares without drawing connecting lines.
 pen.hideturtle()  # Show the stamps and hide the drawing cursor.
 
-'''Game set-up'''
+# draw the edge of the playable board
+screen.getcanvas().config(confine=False)
+screen.screensize(board_width, board_height)
+
+pen.goto(-board_width / 2, -board_height / 2)
+pen.color('brown')
+pen.pendown()
+
+for side in range(2):
+    pen.forward(board_width)
+    pen.left(90)
+    pen.forward(board_height)
+    pen.left(90)
+
+pen.penup()
+
+'''Main functions'''
 
 def next_head(current_head, direction):
     '''takes the current head coordinate and a direction, returning a fresh coordinate for the proposed head'''
@@ -56,19 +80,17 @@ def is_insideboard(current_head, board_width, board_height):
 def move_snake(snake, new_head, growing): 
     '''moves the coordinates of the snake by one'''
 
-    new_snake = snake
-
     # checks if the snake has eaten an apple; if yes, keep end; if no, remove end
     if growing:
-        new_snake.insert(0, new_head)
-        return new_snake
+        snake.insert(0, new_head)
+        return snake
     else:
         # Adding one square at the front and removing one from the back
         # makes the snake move forward while keeping its length.
-        new_snake.insert(0, new_head)
-        new_snake.pop()
-        return new_snake
-
+        snake.insert(0, new_head)
+        snake.pop()
+        return snake
+    
 def hits_body(snake, new_head):
     '''check if the head of the snake hits any other part of the body'''
     # skips the head itself and checks whether a body segment shares its square.
@@ -133,7 +155,7 @@ def to_screen(cell):
     '''turn code into visual state for gameplay'''
     x = cell[0]
     y = cell[1]
-    # On this 15 by 15 board, [7, 7] is the middle grid square.
+    # finds middle coordinates for board; ex: on a 15 x 15 board, [7, 7] is the middle grid square.
     middle_x = (WIDTH - 1) / 2
     middle_y = (HEIGHT - 1) / 2
 
@@ -146,7 +168,8 @@ def to_screen(cell):
     return (screen_x, screen_y)
 
 def redraw():
-    '''draws the snake, apple and score changes'''
+    '''draws the snake, apple, board, and score changes'''
+
     # Erase the previous stamps so the snake's old tail disappears when it moves.
     pen.clearstamps()
     pen.color('green')
@@ -223,12 +246,12 @@ def press_down():
     pending_direction = 'down'
 
 def press_right():
-        global pending_direction
-        pending_direction = 'right'
+    global pending_direction
+    pending_direction = 'right'
 
 def press_left():
-        global pending_direction
-        pending_direction = 'left'
+    global pending_direction
+    pending_direction = 'left'
 
 screen.onkey(press_up, 'Up')
 screen.onkey(press_down, 'Down')
